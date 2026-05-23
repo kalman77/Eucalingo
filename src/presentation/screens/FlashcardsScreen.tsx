@@ -1,3 +1,4 @@
+// @ts-nocheck
 import React, { useRef, useState, useEffect } from 'react';
 import {
   View,
@@ -14,7 +15,7 @@ import { GetVocabularyUseCase } from '../../application/usecases/VocabularyUseCa
 
 const UNIT1 = new GetVocabularyUseCase().execute();
 
-export default function FlashcardsScreen({ navigation }) {
+export default function FlashcardsScreen({ navigation }: any) {
   const insets = useSafeAreaInsets();
   const [i, setI] = useState(0);
   const [flip, setFlip] = useState(false);

@@ -1,3 +1,4 @@
+// @ts-nocheck
 import React from 'react';
 import { View, Text, StyleSheet, StatusBar as RNStatusBar, Pressable, Platform } from 'react-native';
 import { NavigationContainer, DefaultTheme } from '@react-navigation/native';

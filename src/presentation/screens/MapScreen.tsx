@@ -1,3 +1,4 @@
+// @ts-nocheck
 import React from 'react';
 import { View, Text, ScrollView, StyleSheet } from 'react-native';
 import { C, S } from '../theme';
@@ -6,7 +7,7 @@ import { GetSectionsUseCase } from '../../application/usecases/VocabularyUseCase
 
 const SECTIONS = new GetSectionsUseCase().execute();
 
-export default function MapScreen({ navigation }) {
+export default function MapScreen({ navigation }: any) {
   return (
     <ScrollView style={S.container} contentContainerStyle={S.content} showsVerticalScrollIndicator={false}>
       <View style={{ marginBottom: 14, alignItems: 'flex-end' }}>

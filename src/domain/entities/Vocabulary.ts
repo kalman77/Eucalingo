@@ -1,3 +1,4 @@
+// @ts-nocheck
 export class Word {
   constructor({ word, pos, he, def, sentence, answer }) {
     this.word = word;

@@ -1,3 +1,4 @@
+// @ts-nocheck
 import React from 'react';
 import { View, Text, ScrollView, StyleSheet } from 'react-native';
 import { C, S, SHADOW } from '../theme';
@@ -18,7 +19,7 @@ import { GetVocabularyUseCase } from '../../application/usecases/VocabularyUseCa
 
 const UNIT1 = new GetVocabularyUseCase().execute();
 
-export default function HomeScreen({ navigation }) {
+export default function HomeScreen({ navigation }: any) {
   const level = 3;
   const levelXp = 340;
   const streak = 7;

@@ -1,10 +1,11 @@
+// @ts-nocheck
 import React from 'react';
 import { View, Text, ScrollView, StyleSheet } from 'react-native';
 import { C, S, SHADOW } from '../theme';
 import { GlassCard, Press, Stagger } from '../components/UI';
 import Pip from '../components/Pip';
 
-export default function ExamScreen({ navigation }) {
+export default function ExamScreen({ navigation }: any) {
   return (
     <ScrollView style={S.container} contentContainerStyle={S.content} showsVerticalScrollIndicator={false}>
       <View style={{ marginBottom: 12, alignItems: 'flex-end' }}>

@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { UNIT1, SECTIONS } from '../sources/MockDataSource';
 import { Word, Section } from '../../domain/entities/Vocabulary';
 

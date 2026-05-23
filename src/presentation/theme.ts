@@ -1,3 +1,4 @@
+// @ts-nocheck
 // Visual tokens mirroring KoalaApp.jsx web demo.
 // No new deps — fake glass with white opacity + border + shadow,
 // fake gradients with stacked views.

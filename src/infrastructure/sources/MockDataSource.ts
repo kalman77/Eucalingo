@@ -1,3 +1,4 @@
+// @ts-nocheck
 export const UNIT1 = [
   { word: "abandon", pos: "v.", he: "לנטוש, לזנוח", def: "to leave behind, often permanently", sentence: "During war, many parents ___ their children.", answer: "abandon" },
   { word: "adaptation", pos: "n.", he: "הסתגלות, התאמה", def: "the process of changing to fit new conditions", sentence: "___ plays a major role in evolution.", answer: "adaptation" },

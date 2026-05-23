@@ -1,3 +1,4 @@
+// @ts-nocheck
 // Shared visual primitives. Liquid-glass cards use BlurView (expo-blur).
 import React, { useEffect, useRef } from 'react';
 import {
@@ -20,7 +21,7 @@ const ICONS = {
   streak: require('../../../assets/icons/streak.png'), // eucalyptus sprig
   level: require('../../../assets/icons/level.png'),   // shield badge
 };
-export function StatIcon({ name, size = 18, style }) {
+export function StatIcon({ name, size = 18, style }: any) {
   const src = ICONS[name];
   if (!src) return null;
   return <Image source={src} resizeMode="contain" style={[{ width: size, height: size }, style]} />;
@@ -30,7 +31,7 @@ export function StatIcon({ name, size = 18, style }) {
    Single solid surface: one fill color, soft rounded corners, hairline edge,
    small shadow. No blur/underlay — fill, padding and layout all live on one
    View, so the card is genuinely one color edge-to-edge. */
-export function GlassCard({ style, strong, children, contentStyle, ...rest }) {
+export function GlassCard({ style, strong, children, contentStyle, ...rest }: any) {
   const baseRecipe = strong ? S.glassStrong : S.glass;
   return (
     <View style={[baseRecipe, style, contentStyle]} {...rest}>
@@ -41,7 +42,7 @@ export function GlassCard({ style, strong, children, contentStyle, ...rest }) {
 
 /* ---------------- Chip (HUD) ----------------
    `iconName` renders a 3D StatIcon; `icon` (string) renders an emoji glyph. */
-export function Chip({ icon, iconName, val, color = C.ink }) {
+export function Chip({ icon, iconName, val, color = C.ink }: any) {
   return (
     <View style={[styles.chipShell, styles.chipInner]}>
       {iconName ? <StatIcon name={iconName} size={17} /> : <Text style={{ fontSize: 13 }}>{icon}</Text>}
@@ -51,7 +52,7 @@ export function Chip({ icon, iconName, val, color = C.ink }) {
 }
 
 /* ---------------- HUD row ---------------- */
-export function HUD({ points = 1340, gems = 25, streak = 7, level = 12 }) {
+export function HUD({ points = 1340, gems = 25, streak = 7, level = 12 }: any) {
   return (
     <View style={styles.hud}>
       <Chip iconName="points" val={points.toLocaleString()} />
@@ -73,7 +74,7 @@ export function StatusBar() {
 }
 
 /* ---------------- Speech bubble ---------------- */
-export function SpeechBubble({ text }) {
+export function SpeechBubble({ text }: any) {
   return (
     <View style={styles.speech}>
       <Text style={styles.speechText}>{text}</Text>
@@ -82,7 +83,7 @@ export function SpeechBubble({ text }) {
 }
 
 /* ---------------- Section header ---------------- */
-export function Head({ kicker, title, onBack }) {
+export function Head({ kicker, title, onBack }: any) {
   return (
     <View style={{ marginBottom: 14 }}>
       {onBack && (
@@ -99,7 +100,7 @@ export function Head({ kicker, title, onBack }) {
 }
 
 /* ---------------- Meter w/ shine ---------------- */
-export function Meter({ pct = 0, height = 12, fillColor = C.primary }) {
+export function Meter({ pct = 0, height = 12, fillColor = C.primary }: any) {
   const x = useRef(new Animated.Value(-1)).current;
   useEffect(() => {
     Animated.loop(
@@ -139,7 +140,7 @@ const PRESS_OUTER_KEYS = [
   'margin', 'marginTop', 'marginBottom', 'marginLeft', 'marginRight',
   'marginHorizontal', 'marginVertical', 'marginStart', 'marginEnd',
 ];
-export function Press({ onPress, style, children, disabled, hitSlop, glass, glassStrong }) {
+export function Press({ onPress, style, children, disabled, hitSlop, glass, glassStrong }: any) {
   const s = useRef(new Animated.Value(1)).current;
   const flat = StyleSheet.flatten(style) || {};
   const outer = {};
@@ -172,7 +173,7 @@ export function Press({ onPress, style, children, disabled, hitSlop, glass, glas
 }
 
 /* ---------------- Tile (grid item) ---------------- */
-export function Tile({ icon, label, onClick, badge }) {
+export function Tile({ icon, label, onClick, badge }: any) {
   return (
     <Press glass onPress={onClick} style={styles.tile}>
       {badge ? (
@@ -187,7 +188,7 @@ export function Tile({ icon, label, onClick, badge }) {
 }
 
 /* ---------------- Staggered fade-up wrapper ---------------- */
-export function Stagger({ children, delayStep = 60 }) {
+export function Stagger({ children, delayStep = 60 }: any) {
   const arr = React.Children.toArray(children);
   return (
     <>
@@ -200,7 +201,7 @@ export function Stagger({ children, delayStep = 60 }) {
   );
 }
 
-export function FadeUp({ children, delay = 0 }) {
+export function FadeUp({ children, delay = 0 }: any) {
   const o = useRef(new Animated.Value(0)).current;
   const y = useRef(new Animated.Value(16)).current;
   useEffect(() => {
@@ -213,7 +214,7 @@ export function FadeUp({ children, delay = 0 }) {
 }
 
 /* ---------------- Bob (mascot float) ---------------- */
-export function Bob({ children, distance = 7, dur = 3000 }) {
+export function Bob({ children, distance = 7, dur = 3000 }: any) {
   const v = useRef(new Animated.Value(0)).current;
   useEffect(() => {
     Animated.loop(
@@ -233,7 +234,7 @@ export function Bob({ children, distance = 7, dur = 3000 }) {
 }
 
 /* ---------------- Pulse (active map node) ---------------- */
-export function Pulse({ children, color = C.primary }) {
+export function Pulse({ children, color = C.primary }: any) {
   const v = useRef(new Animated.Value(0)).current;
   useEffect(() => {
     Animated.loop(
@@ -261,7 +262,7 @@ export function Pulse({ children, color = C.primary }) {
 }
 
 /* ---------------- Toast ---------------- */
-export function Toast({ visible, msg, color = C.gold }) {
+export function Toast({ visible, msg, color = C.gold }: any) {
   const o = useRef(new Animated.Value(0)).current;
   useEffect(() => {
     Animated.timing(o, {

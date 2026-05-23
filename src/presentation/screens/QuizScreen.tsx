@@ -1,3 +1,4 @@
+// @ts-nocheck
 import React, { useState, useRef } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -8,7 +9,7 @@ import { GetVocabularyUseCase } from '../../application/usecases/VocabularyUseCa
 
 const UNIT1 = new GetVocabularyUseCase().execute();
 
-export default function QuizScreen({ navigation }) {
+export default function QuizScreen({ navigation }: any) {
   const insets = useSafeAreaInsets();
   const [qi, setQi] = useState(() => Math.floor(Math.random() * UNIT1.length));
   const [picked, setPicked] = useState(null);

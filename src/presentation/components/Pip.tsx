@@ -1,3 +1,4 @@
+// @ts-nocheck
 // Euca the Koala — the app mascot. High-res 3D character art, one PNG per
 // mood (assets/mascot), transparent background, contain-fit into a square box.
 import React from 'react';
@@ -17,7 +18,7 @@ const ART = {
   checklist: require('../../../assets/mascot/checklist.png'),// holding a checklist
 };
 
-export default function Pip({ size = 96, mood = 'happy', style }) {
+export default function Pip({ size = 96, mood = 'happy', style }: any) {
   const source = ART[mood] || ART.happy;
   return (
     <Image

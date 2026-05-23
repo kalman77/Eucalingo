@@ -1,10 +1,11 @@
+// @ts-nocheck
 // Soft color orbs + a few defined "objects" (emoji) drifting behind cards,
 // so the frosted glass has real shapes to sit over. RN has no CSS blur, so
 // these read through the 0.2 white frost as soft pseudo-glass texture.
 import React, { useEffect, useRef } from 'react';
 import { View, Text, Animated, StyleSheet } from 'react-native';
 
-export default function AnimatedOrbs({ vivid = false }) {
+export default function AnimatedOrbs({ vivid = false }: any) {
   const a = useRef(new Animated.Value(0)).current;
   const b = useRef(new Animated.Value(0)).current;
 

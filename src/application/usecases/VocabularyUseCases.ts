@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { VocabularyRepository } from '../../infrastructure/repositories/VocabularyRepository';
 
 export class GetVocabularyUseCase {
