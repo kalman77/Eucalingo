@@ -99,20 +99,28 @@ tab bar and a persistent stats `HUD`.
 
 ## 🎨 Design System
 
-All visual tokens live in `src/presentation/theme.js`:
+The visual language is the **Eucalingo** system — eucalyptus greens led, with
+the mascot's lavender as accent. All tokens live in `src/presentation/theme.ts`:
 
-- **`C`** — colors. Lavender background (`#EEF0FF`), purple primary (`#6C5CE7`),
-  white card fill (`#FFFFFF`), ink/sub text, ok/no/gold accents.
-- **`SHADOW`** — `soft` / `pop` / `primary` elevation presets (iOS shadow + Android
-  elevation).
-- **`S`** — shared style recipes (`glass`, `glassStrong` cards, typography).
+- **`C`** — colors. Warm paper background (`#F4F1EA`), leaf family
+  (`#2F6B53` / `#1F4D3F` / `#0F2F26`), sage/mist, lavender accent (`#6F58C9`),
+  warm gold/coral/cream, and ink scale. Legacy aliases (`primary`, `sub`,
+  `faint`, `ok`, `no`) map onto the new palette so older code still resolves.
+- **`SHADOW`** — `sh1` / `sh2` / `sh3` eucalyptus‑tinted elevation (iOS shadow +
+  Android elevation); `soft` / `pop` / `primary` kept as aliases.
+- **`R`** — radius scale (`xs`…`xl`, `pill`).
+- **`F`** — font family keys (see Type below).
+- **`S`** — shared style recipes (`glass`, `glassStrong`, `card`, typography).
 
-**Cards** are a single solid `View` — one fill color edge‑to‑edge, hairline
-border, soft shadow, rounded corners. (An earlier frosted‑blur underlay was
-removed: Android has no working backdrop blur on this stack and it rendered as an
-inset white rectangle.)
+**Type** — Bricolage Grotesque (display), Manrope (UI), Heebo (Hebrew),
+JetBrains Mono (numerics), loaded via `@expo-google-fonts/*` in
+`src/presentation/fonts.ts` and gated on the splash screen in `App.tsx`.
 
-**RTL** — Hebrew copy, `textAlign: 'right'`, and `row-reverse` layouts. Latin
+**Cards** are a single solid `View` — one fill color edge‑to‑edge, soft shadow,
+rounded corners. Buttons (`Button`) use a 3‑D press: a colored "edge" View
+behind the face, which translates down on press.
+
+**RTL** — Hebrew chrome (`textAlign: 'right'`, `row-reverse` layouts). Latin
 words (the vocabulary itself) render LTR inline.
 
 ---

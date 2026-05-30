@@ -1,9 +1,11 @@
 // @ts-nocheck
+// Quiz — multiple-choice fill-in-the-blank with a combo streak and a mascot
+// feedback dock. Eucalyptus design.
 import React, { useState, useRef } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { C, S, SHADOW } from '../theme';
-import { Head, Press, GlassCard } from '../components/UI';
+import { C, S, F, R, SHADOW } from '../theme';
+import { Hearts, Button } from '../components/UI';
 import Pip from '../components/Pip';
 import { GetVocabularyUseCase } from '../../application/usecases/VocabularyUseCases';
 
@@ -11,6 +13,7 @@ const UNIT1 = new GetVocabularyUseCase().execute();
 
 export default function QuizScreen({ navigation }: any) {
   const insets = useSafeAreaInsets();
+  const canBack = navigation?.canGoBack?.();
   const [qi, setQi] = useState(() => Math.floor(Math.random() * UNIT1.length));
   const [picked, setPicked] = useState(null);
   const [rev, setRev] = useState(false);
@@ -19,189 +22,146 @@ export default function QuizScreen({ navigation }: any) {
   const w = UNIT1[qi];
   const o = useRef({});
   if (o.current.qi !== qi) {
-    const wr = UNIT1.filter((_, k) => k !== qi)
-      .sort(() => Math.random() - 0.5)
-      .slice(0, 3)
-      .map((x) => x.word);
-    o.current = { qi, all: [...wr, w.word].sort(() => Math.random() - 0.5) };
+    const wr = UNIT1.filter((_, k) => k !== qi).sort(() => Math.random() - 0.5).slice(0, 3);
+    o.current = { qi, all: [...wr, w].sort(() => Math.random() - 0.5) };
   }
 
+  const correct = picked === w.word;
   const choose = (x) => {
     if (rev) return;
-    setPicked(x);
+    setPicked(x.word);
     setRev(true);
-    if (x === w.word) setCombo((c) => c + 1);
+    if (x.word === w.word) setCombo((c) => c + 1);
     else setCombo(0);
   };
-
   const next = () => {
     setPicked(null);
     setRev(false);
     setQi(Math.floor(Math.random() * UNIT1.length));
   };
 
-  const correct = picked === w.word;
+  const comboPct = Math.min(100, 30 + combo * 12);
+  const parts = w.sentence.split('___');
 
   return (
-    <View style={[S.container, { paddingHorizontal: 18, paddingTop: insets.top + 8, paddingBottom: insets.bottom + 12, flex: 1 }]}>
-      <Head
-        kicker="יחידה 01 · תרגול"
-        title={combo > 1 ? `🔥 קומבו ×${combo}` : 'תרגול אוצר מילים'}
-        onBack={() => navigation.goBack()}
-      />
-
-      <GlassCard style={styles.stem}>
-        <Text style={styles.stemTag}>השלם את המילה</Text>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center' }}>
-          {w.sentence.split('___').map((p, i, a) => (
-            <React.Fragment key={i}>
-              <Text style={styles.stemText}>{p}</Text>
-              {i < a.length - 1 && (
-                <View
-                  style={[
-                    styles.blank,
-                    {
-                      borderColor: rev ? (correct ? C.ok : C.no) : C.primary,
-                    },
-                  ]}
-                >
-                  <Text
-                    style={{
-                      color: rev ? C.ink : 'transparent',
-                      fontWeight: '800',
-                      fontSize: 16,
-                    }}
-                  >
-                    {rev ? w.word : '____'}
-                  </Text>
-                </View>
-              )}
-            </React.Fragment>
-          ))}
+    <View style={[S.container, { paddingTop: insets.top + 6, paddingBottom: 0 }]}>
+      {/* top: close + progress + hearts */}
+      <View style={styles.top}>
+        <TouchableOpacity style={styles.iconBtn} onPress={() => (canBack ? navigation.goBack() : null)} disabled={!canBack}>
+          <Text style={{ fontSize: 16, color: canBack ? C.ink : C.inkMute }}>✕</Text>
+        </TouchableOpacity>
+        <View style={styles.progress}>
+          <View style={{ width: `${comboPct}%`, height: '100%', backgroundColor: C.leaf, borderRadius: 999 }} />
         </View>
-        <Text style={styles.stemHe}>{w.he}</Text>
-      </GlassCard>
-
-      <View style={styles.optList}>
-        {o.current.all.map((x, i) => {
-          const state = rev ? (x === w.word ? 'ok' : x === picked ? 'no' : 'dim') : 'idle';
-          const m = {
-            idle: { bd: 'rgba(108,92,231,0.2)', fg: C.ink },
-            ok: { bd: C.ok, fg: '#1B7A4D' },
-            no: { bd: C.no, fg: '#C23B57' },
-            dim: { bd: 'rgba(108,92,231,0.12)', fg: C.faint },
-          }[state];
-          return (
-            <Press
-              key={x}
-              glass
-              onPress={() => choose(x)}
-              style={[styles.opt, { borderColor: m.bd, borderWidth: 1.5 }]}
-            >
-              <View style={[styles.optKey, { borderColor: m.bd }]}>
-                <Text style={{ color: m.fg, fontWeight: '800' }}>
-                  {String.fromCharCode(65 + i)}
-                </Text>
-              </View>
-              <Text style={{ flex: 1, fontSize: 14.5, fontWeight: '600', color: m.fg }}>
-                {x}
-              </Text>
-              {state === 'ok' && <Text style={{ color: m.fg, fontWeight: '800' }}>✓</Text>}
-              {state === 'no' && <Text style={{ color: m.fg, fontWeight: '800' }}>✕</Text>}
-            </Press>
-          );
-        })}
+        <Hearts total={3} lost={combo > 0 ? 0 : picked && !correct ? 1 : 0} />
       </View>
 
+      {/* combo bar */}
+      <View style={styles.comboRow}>
+        <View style={{ flexDirection: 'row-reverse', alignItems: 'center', gap: 8 }}>
+          <Text style={styles.comboNum}>×{combo}</Text>
+          <Text style={styles.comboLabel}>קומבו</Text>
+        </View>
+        <View style={{ flexDirection: 'row', gap: 4 }}>
+          {Array.from({ length: 8 }).map((_, i) => (
+            <View key={i} style={{ width: 14, height: 8, borderRadius: 2, backgroundColor: i < combo ? C.gold : C.hair }} />
+          ))}
+        </View>
+      </View>
+
+      <ScrollView contentContainerStyle={{ padding: 22, paddingBottom: 16 }} showsVerticalScrollIndicator={false}>
+        {/* question card */}
+        <View style={styles.card}>
+          <Text style={styles.cardKicker}>השלם את המשפט</Text>
+          <Text style={styles.stem}>
+            {parts[0]}
+            <Text style={[styles.blank, rev && { color: correct ? C.leafDeep : C.badInk }]}>{rev ? ` ${w.word} ` : ' _____ '}</Text>
+            {parts[1]}
+          </Text>
+          <Text style={styles.he}>{w.he}</Text>
+        </View>
+
+        {/* options */}
+        <View style={{ gap: 10, marginTop: 14 }}>
+          {o.current.all.map((x, i) => {
+            const state = !rev ? 'idle' : x.word === w.word ? 'correct' : x.word === picked ? 'wrong' : 'dim';
+            return <Option key={x.word} index={i} word={x} state={state} onPress={() => choose(x)} />;
+          })}
+        </View>
+      </ScrollView>
+
+      {/* feedback dock */}
       {rev && (
-        <>
-          <GlassCard style={[styles.reveal, { borderColor: correct ? C.ok : C.no, borderWidth: 1.5 }]}>
-            <Pip size={48} mood={correct ? 'celebrate' : 'sad'} />
-            <View style={{ flex: 1, alignItems: 'flex-end', paddingHorizontal: 10 }}>
-              <Text
-                style={{
-                  fontWeight: '800',
-                  color: correct ? '#1B7A4D' : '#C23B57',
-                  fontSize: 14,
-                }}
-              >
-                {correct ? 'כל הכבוד! 🎉' : 'כמעט!'}
-              </Text>
-              <Text style={{ fontSize: 13, color: C.sub, fontWeight: '600' }}>
-                {w.word} — {w.he}
-              </Text>
-            </View>
-          </GlassCard>
-          <Press onPress={next} style={styles.nextBtn}>
-            <Text style={{ color: '#fff', fontWeight: '800', fontSize: 15.5 }}>הבא ›</Text>
-          </Press>
-        </>
+        <View style={[styles.dock, { paddingBottom: insets.bottom + 16 }]}>
+          <Pip size={64} mood={correct ? 'laughing' : 'sad'} />
+          <View style={{ flex: 1 }}>
+            <Text style={styles.dockTitle}>{correct ? (combo > 1 ? `מצוין! קומבו ×${combo} ✨` : 'נכון! ✨') : 'כמעט!'}</Text>
+            <Text style={styles.dockSub}>"{w.word}" — {w.he}</Text>
+          </View>
+          <Button title="המשך →" variant="primary" onPress={next} style={{ alignSelf: 'auto', width: 120 }} />
+        </View>
       )}
     </View>
   );
 }
 
+function Option({ index, word, state, onPress }: any) {
+  const cfg = {
+    idle: { bg: C.paper, border: C.hair, text: C.ink, glyphBg: C.mist2, glyph: C.inkSoft },
+    correct: { bg: C.goodWash, border: C.leafDeep, text: C.leafDeep, glyphBg: 'transparent', glyph: C.leafDeep },
+    wrong: { bg: C.badWash, border: C.bad, text: C.badInk, glyphBg: 'transparent', glyph: C.badInk },
+    dim: { bg: C.paper, border: C.hair, text: C.inkMute, glyphBg: C.mist2, glyph: C.inkMute },
+  }[state];
+  const letter = state === 'correct' ? '✓' : state === 'wrong' ? '✕' : String.fromCharCode(65 + index);
+  return (
+    <TouchableOpacity
+      activeOpacity={0.85}
+      onPress={onPress}
+      style={[styles.opt, { backgroundColor: cfg.bg, borderColor: cfg.border, opacity: state === 'dim' ? 0.6 : 1 }]}
+    >
+      <View style={[styles.optKey, { backgroundColor: cfg.glyphBg, borderColor: cfg.border }]}>
+        <Text style={{ color: cfg.glyph, fontFamily: F.uiExtra, fontSize: 13 }}>{letter}</Text>
+      </View>
+      <Text style={[styles.optEn, { color: cfg.text }]}>{word.word}</Text>
+      <Text style={styles.optHe}>{word.he?.split(',')[0]}</Text>
+    </TouchableOpacity>
+  );
+}
+
 const styles = StyleSheet.create({
-  stem: {
-    alignItems: 'center',
-    paddingVertical: 22,
-    borderRadius: 20,
-    marginBottom: 18,
-  },
-  stemTag: {
-    color: C.primary,
-    fontWeight: '800',
-    fontSize: 10.5,
-    letterSpacing: 1,
-    marginBottom: 10,
-    textTransform: 'uppercase',
-  },
-  stemText: { fontSize: 17, color: C.ink, fontWeight: '600', lineHeight: 27 },
-  blank: {
-    minWidth: 60,
-    marginHorizontal: 5,
-    borderBottomWidth: 2.5,
-    paddingHorizontal: 4,
-    alignItems: 'center',
-  },
-  stemHe: {
-    fontSize: 13.5,
-    color: C.primary,
-    fontWeight: '700',
-    marginTop: 12,
-  },
-  optList: { gap: 10 },
-  opt: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 14,
-    paddingHorizontal: 14,
-    borderRadius: 16,
-  },
-  optKey: {
-    width: 28,
-    height: 28,
-    borderRadius: 9,
-    borderWidth: 1.5,
+  top: { flexDirection: 'row-reverse', alignItems: 'center', gap: 12, paddingHorizontal: 18, paddingBottom: 10 },
+  iconBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 12,
+    backgroundColor: C.paper,
     alignItems: 'center',
     justifyContent: 'center',
-    marginRight: 12,
+    ...SHADOW.sh1,
   },
-  reveal: {
+  progress: { flex: 1, height: 14, borderRadius: 999, backgroundColor: C.hair, overflow: 'hidden' },
+  comboRow: { flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 18 },
+  comboNum: { fontFamily: F.display, fontSize: 26, color: C.gold },
+  comboLabel: { fontFamily: F.uiBold, fontSize: 11, letterSpacing: 0.5, color: C.inkSoft, textTransform: 'uppercase' },
+  card: { backgroundColor: C.paper, borderRadius: R.lg, padding: 18, ...SHADOW.sh1 },
+  cardKicker: { fontFamily: F.uiBold, fontSize: 11, letterSpacing: 1, color: C.leaf, textAlign: 'right', textTransform: 'uppercase' },
+  stem: { fontFamily: F.ui, fontSize: 19, lineHeight: 28, color: C.ink, marginTop: 8, textAlign: 'left' },
+  blank: { backgroundColor: C.mist, color: 'transparent', fontFamily: F.uiBold, borderRadius: 8 },
+  he: { fontFamily: F.heBold, fontSize: 14, color: C.lav, marginTop: 10, textAlign: 'right' },
+  opt: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 14, borderRadius: 16, borderWidth: 1.5, ...SHADOW.sh1 },
+  optKey: { width: 28, height: 28, borderRadius: 8, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
+  optEn: { flex: 1, fontFamily: F.uiBold, fontSize: 16 },
+  optHe: { fontFamily: F.he, fontSize: 12, color: C.inkSoft },
+  dock: {
     flexDirection: 'row-reverse',
     alignItems: 'center',
-    paddingVertical: 12,
-    paddingHorizontal: 14,
-    borderRadius: 16,
-    marginTop: 14,
+    gap: 12,
+    backgroundColor: C.mist,
+    paddingHorizontal: 18,
+    paddingTop: 14,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
   },
-  nextBtn: {
-    backgroundColor: C.primary,
-    paddingVertical: 15,
-    borderRadius: 16,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: 10,
-    ...SHADOW.primary,
-  },
+  dockTitle: { fontFamily: F.uiExtra, fontSize: 16, color: C.leafInk, textAlign: 'right' },
+  dockSub: { fontFamily: F.ui, fontSize: 12, color: C.leafDeep, marginTop: 2, textAlign: 'right' },
 });

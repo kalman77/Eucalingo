@@ -1,5 +1,5 @@
 // @ts-nocheck
-// Shared visual primitives. Liquid-glass cards use BlurView (expo-blur).
+// Shared visual primitives — eucalyptus design system (ported from Eucalingo).
 import React, { useEffect, useRef } from 'react';
 import {
   View,
@@ -10,16 +10,25 @@ import {
   Pressable,
   Image,
 } from 'react-native';
-import { C, S, SHADOW } from '../theme';
+import Svg, { Path, Circle } from 'react-native-svg';
+import { C, S, SHADOW, R, F } from '../theme';
 
 /* ---------------- 3D stat icons ----------------
-   Crisp character-sheet icons (assets/icons), transparent PNGs.
-   Use instead of flat emoji for HUD chips, streaks, trophies. */
+   Eucalingo character-sheet icons (assets/icons). Only transparent-background
+   PNGs are used; the *-icon.png variants ship with a solid square background,
+   so each maps to its transparent twin (points/gems/streak/level). */
 const ICONS = {
-  points: require('../../../assets/icons/points.png'), // gold star
-  gems: require('../../../assets/icons/gems.png'),     // amethyst gem
-  streak: require('../../../assets/icons/streak.png'), // eucalyptus sprig
-  level: require('../../../assets/icons/level.png'),   // shield badge
+  // new design names
+  xp: require('../../../assets/icons/points.png'),
+  star: require('../../../assets/icons/points.png'),
+  gem: require('../../../assets/icons/gems.png'),
+  streak: require('../../../assets/icons/streak.png'),
+  leaf: require('../../../assets/icons/streak.png'),
+  shield: require('../../../assets/icons/level.png'),
+  level: require('../../../assets/icons/level.png'),
+  // legacy
+  points: require('../../../assets/icons/points.png'),
+  gems: require('../../../assets/icons/gems.png'),
 };
 export function StatIcon({ name, size = 18, style }: any) {
   const src = ICONS[name];
@@ -27,10 +36,7 @@ export function StatIcon({ name, size = 18, style }: any) {
   return <Image source={src} resizeMode="contain" style={[{ width: size, height: size }, style]} />;
 }
 
-/* ---------------- Card ----------------
-   Single solid surface: one fill color, soft rounded corners, hairline edge,
-   small shadow. No blur/underlay — fill, padding and layout all live on one
-   View, so the card is genuinely one color edge-to-edge. */
+/* ---------------- Card ---------------- */
 export function GlassCard({ style, strong, children, contentStyle, ...rest }: any) {
   const baseRecipe = strong ? S.glassStrong : S.glass;
   return (
@@ -40,50 +46,105 @@ export function GlassCard({ style, strong, children, contentStyle, ...rest }: an
   );
 }
 
-/* ---------------- Chip (HUD) ----------------
-   `iconName` renders a 3D StatIcon; `icon` (string) renders an emoji glyph. */
-export function Chip({ icon, iconName, val, color = C.ink }: any) {
+/* ---------------- Stat pill (HUD) ----------------
+   icon art + tabular value on a paper pill. */
+export function StatPill({ kind = 'xp', val, dark }: any) {
   return (
-    <View style={[styles.chipShell, styles.chipInner]}>
-      {iconName ? <StatIcon name={iconName} size={17} /> : <Text style={{ fontSize: 13 }}>{icon}</Text>}
-      <Text style={{ fontWeight: '800', color, fontSize: 13 }}>{val}</Text>
+    <View
+      style={[
+        styles.pill,
+        dark ? { backgroundColor: 'rgba(255,255,255,0.10)' } : { backgroundColor: C.paper, ...SHADOW.sh1 },
+      ]}
+    >
+      <StatIcon name={kind} size={20} />
+      <Text style={[styles.pillVal, { color: dark ? '#fff' : C.ink }]}>{val}</Text>
     </View>
   );
 }
 
-/* ---------------- HUD row ---------------- */
-export function HUD({ points = 1340, gems = 25, streak = 7, level = 12 }: any) {
+/* Back-compat Chip (old HUD used <Chip iconName=.. val=..>). */
+export function Chip({ iconName, kind, val, dark }: any) {
+  return <StatPill kind={kind || iconName || 'xp'} val={val} dark={dark} />;
+}
+
+/* ---------------- HUD row (greeting header pills) ---------------- */
+export function HUD({ streak = 7, gems = 142, xp = '1.2k' }: any) {
   return (
     <View style={styles.hud}>
-      <Chip iconName="points" val={points.toLocaleString()} />
-      <Chip iconName="gems" val={gems} />
-      <Chip iconName="streak" val={streak} />
-      <Chip iconName="level" val={level} />
+      <StatPill kind="streak" val={streak} />
+      <StatPill kind="gem" val={gems} />
+      <StatPill kind="xp" val={xp} />
     </View>
   );
 }
 
-/* ---------------- Status bar fake ---------------- */
-export function StatusBar() {
+/* ---------------- Hearts (lives) — coral SVG ---------------- */
+export function Hearts({ total = 5, lost = 0, size = 22 }: any) {
   return (
-    <View style={styles.statusBar}>
-      <Text style={styles.statusText}>9:41</Text>
-      <Text style={styles.statusText}>● ● ●  5G  ▮</Text>
+    <View style={{ flexDirection: 'row', gap: 4 }}>
+      {Array.from({ length: total }).map((_, i) => {
+        const filled = i < total - lost;
+        return (
+          <Svg key={i} width={size} height={size} viewBox="0 0 24 24" style={{ opacity: filled ? 1 : 0.25 }}>
+            <Path
+              d="M12 21s-7.5-4.6-9.5-9.4C1 7.7 3.4 4 7 4c1.9 0 3.6 1 5 2.6C13.4 5 15.1 4 17 4c3.6 0 6 3.7 4.5 7.6C19.5 16.4 12 21 12 21Z"
+              fill={filled ? C.coral : 'transparent'}
+              stroke={C.coral}
+              strokeWidth={1.6}
+              strokeLinejoin="round"
+            />
+          </Svg>
+        );
+      })}
     </View>
   );
 }
 
-/* ---------------- Speech bubble ---------------- */
-export function SpeechBubble({ text }: any) {
+/* ---------------- Eucalyptus leaf (decorative) ---------------- */
+export function Leaf({ size = 28, color = C.leaf, style }: any) {
   return (
-    <View style={styles.speech}>
-      <Text style={styles.speechText}>{text}</Text>
+    <Svg width={size} height={size} viewBox="0 0 28 28" style={style}>
+      <Path d="M3 22C7 8 19 4 25 4c-1 7-4 18-18 22-2-3-3-4-4-4Z" fill={color} opacity={0.9} />
+      <Path d="M3 22C9 13 18 7 25 4" stroke={C.leafInk} strokeWidth={0.8} fill="none" opacity={0.5} />
+    </Svg>
+  );
+}
+
+/* ---------------- Button (3D press) ----------------
+   variant: primary (leaf) | lav | ghost | gold. The depth shadow sits on a
+   wrapper View; the face translates down on press to "compress" it. */
+const BTN_VARIANTS = {
+  primary: { bg: C.leafDeep, edge: C.leafInk, fg: '#fff' },
+  lav: { bg: C.lav, edge: C.lavDeep, fg: '#fff' },
+  gold: { bg: C.gold, edge: '#B88F2A', fg: C.leafInk },
+  ghost: { bg: C.paper, edge: 'transparent', fg: C.ink, hairline: true },
+};
+export function Button({ title, onPress, variant = 'primary', style, textStyle, children, disabled }: any) {
+  const v = BTN_VARIANTS[variant] || BTN_VARIANTS.primary;
+  const down = useRef(new Animated.Value(0)).current;
+  const ty = down.interpolate({ inputRange: [0, 1], outputRange: [0, 3] });
+  const to = (val) => Animated.spring(down, { toValue: val, useNativeDriver: true, friction: 8, tension: 200 }).start();
+  return (
+    <View style={[{ alignSelf: 'stretch' }, style]}>
+      <View style={[styles.btnEdge, { backgroundColor: v.edge === 'transparent' ? 'transparent' : v.edge }]} />
+      <Pressable onPress={onPress} onPressIn={() => to(1)} onPressOut={() => to(0)} disabled={disabled}>
+        <Animated.View
+          style={[
+            styles.btnFace,
+            { backgroundColor: v.bg, transform: [{ translateY: ty }] },
+            v.hairline && { borderWidth: 1.5, borderColor: C.hair2 },
+            disabled && { opacity: 0.5 },
+          ]}
+        >
+          {children || <Text style={[styles.btnText, { color: v.fg }, textStyle]}>{title}</Text>}
+        </Animated.View>
+      </Pressable>
     </View>
   );
 }
 
 /* ---------------- Section header ---------------- */
-export function Head({ kicker, title, onBack }: any) {
+export function Head({ kicker, title, onBack, right }: any) {
   return (
     <View style={{ marginBottom: 14 }}>
       {onBack && (
@@ -91,49 +152,34 @@ export function Head({ kicker, title, onBack }: any) {
           <Text style={styles.backText}>‹ חזרה</Text>
         </TouchableOpacity>
       )}
-      <View style={{ marginTop: 8 }}>
-        {kicker ? <Text style={S.kicker}>{kicker}</Text> : null}
-        <Text style={[S.h2, { marginTop: 4 }]}>{title}</Text>
+      <View style={{ flexDirection: 'row-reverse', alignItems: 'flex-end', justifyContent: 'space-between', marginTop: 8 }}>
+        <View>
+          {kicker ? <Text style={S.kicker}>{kicker}</Text> : null}
+          <Text style={[S.h2, { marginTop: 4 }]}>{title}</Text>
+        </View>
+        {right}
       </View>
     </View>
   );
 }
 
-/* ---------------- Meter w/ shine ---------------- */
-export function Meter({ pct = 0, height = 12, fillColor = C.primary }: any) {
-  const x = useRef(new Animated.Value(-1)).current;
-  useEffect(() => {
-    Animated.loop(
-      Animated.timing(x, { toValue: 1, duration: 2200, useNativeDriver: true })
-    ).start();
-  }, [x]);
-  const tx = x.interpolate({ inputRange: [-1, 1], outputRange: [-120, 320] });
+/* ---------------- Meter (slim progress) ---------------- */
+export function Meter({ pct = 0, height = 6, fillColor = C.leaf, track = C.hair }: any) {
   return (
-    <View style={[styles.meter, { height, borderRadius: height }]}>
+    <View style={{ width: '100%', height, borderRadius: height, backgroundColor: track, overflow: 'hidden' }}>
       <View
-        style={[
-          styles.meterFill,
-          {
-            width: `${Math.max(0, Math.min(100, pct))}%`,
-            height: '100%',
-            borderRadius: height,
-            backgroundColor: fillColor,
-          },
-        ]}
-      >
-        <Animated.View
-          pointerEvents="none"
-          style={[styles.shine, { transform: [{ translateX: tx }] }]}
-        />
-      </View>
+        style={{
+          width: `${Math.max(0, Math.min(100, pct))}%`,
+          height: '100%',
+          borderRadius: height,
+          backgroundColor: fillColor,
+        }}
+      />
     </View>
   );
 }
 
-/* ---------------- Animated press wrapper ----------------
-   Pressable carries flex/width/margin so parent flex rows distribute
-   correctly; the visual shell (fill/border/radius/shadow + padding + layout)
-   sits on the scaled Animated.View as one solid surface. */
+/* ---------------- Animated press wrapper ---------------- */
 const PRESS_OUTER_KEYS = [
   'flex', 'flexBasis', 'flexGrow', 'flexShrink',
   'width', 'minWidth', 'maxWidth', 'alignSelf',
@@ -149,25 +195,20 @@ export function Press({ onPress, style, children, disabled, hitSlop, glass, glas
     if (PRESS_OUTER_KEYS.includes(k)) outer[k] = flat[k];
     else remaining[k] = flat[k];
   }
-
   const recipe = glass ? (glassStrong ? S.glassStrong : S.glass) : null;
   const visualShell = glass ? { ...recipe, ...remaining } : remaining;
-
   const to = (v) =>
     Animated.spring(s, { toValue: v, useNativeDriver: true, friction: 7, tension: 120 }).start();
-
   return (
     <Pressable
       hitSlop={hitSlop}
       onPress={onPress}
-      onPressIn={() => to(0.95)}
+      onPressIn={() => to(0.96)}
       onPressOut={() => to(1)}
       disabled={disabled}
       style={outer}
     >
-      <Animated.View style={[visualShell, { transform: [{ scale: s }] }]}>
-        {children}
-      </Animated.View>
+      <Animated.View style={[visualShell, { transform: [{ scale: s }] }]}>{children}</Animated.View>
     </Pressable>
   );
 }
@@ -182,12 +223,12 @@ export function Tile({ icon, label, onClick, badge }: any) {
         </View>
       ) : null}
       <Text style={{ fontSize: 30, marginBottom: 6 }}>{icon}</Text>
-      <Text style={{ fontSize: 13.5, fontWeight: '800', color: C.ink }}>{label}</Text>
+      <Text style={{ fontFamily: F.uiExtra, fontSize: 13.5, color: C.ink }}>{label}</Text>
     </Press>
   );
 }
 
-/* ---------------- Staggered fade-up wrapper ---------------- */
+/* ---------------- Staggered fade-up ---------------- */
 export function Stagger({ children, delayStep = 60 }: any) {
   const arr = React.Children.toArray(children);
   return (
@@ -200,7 +241,6 @@ export function Stagger({ children, delayStep = 60 }: any) {
     </>
   );
 }
-
 export function FadeUp({ children, delay = 0 }: any) {
   const o = useRef(new Animated.Value(0)).current;
   const y = useRef(new Animated.Value(16)).current;
@@ -226,31 +266,25 @@ export function Bob({ children, distance = 7, dur = 3000 }: any) {
   }, [v, dur]);
   const ty = v.interpolate({ inputRange: [0, 1], outputRange: [0, -distance] });
   const rot = v.interpolate({ inputRange: [0, 0.5, 1], outputRange: ['-2deg', '2deg', '-2deg'] });
-  return (
-    <Animated.View style={{ transform: [{ translateY: ty }, { rotate: rot }] }}>
-      {children}
-    </Animated.View>
-  );
+  return <Animated.View style={{ transform: [{ translateY: ty }, { rotate: rot }] }}>{children}</Animated.View>;
 }
 
 /* ---------------- Pulse (active map node) ---------------- */
-export function Pulse({ children, color = C.primary }: any) {
+export function Pulse({ children, color = C.gold }: any) {
   const v = useRef(new Animated.Value(0)).current;
   useEffect(() => {
-    Animated.loop(
-      Animated.timing(v, { toValue: 1, duration: 1800, useNativeDriver: true })
-    ).start();
+    Animated.loop(Animated.timing(v, { toValue: 1, duration: 1800, useNativeDriver: true })).start();
   }, [v]);
-  const scale = v.interpolate({ inputRange: [0, 1], outputRange: [1, 1.5] });
-  const opacity = v.interpolate({ inputRange: [0, 1], outputRange: [0.5, 0] });
+  const scale = v.interpolate({ inputRange: [0, 1], outputRange: [1, 1.6] });
+  const opacity = v.interpolate({ inputRange: [0, 1], outputRange: [0.45, 0] });
   return (
     <View style={{ alignItems: 'center', justifyContent: 'center' }}>
       <Animated.View
         style={{
           position: 'absolute',
-          width: 42,
-          height: 42,
-          borderRadius: 14,
+          width: 64,
+          height: 64,
+          borderRadius: 32,
           backgroundColor: color,
           opacity,
           transform: [{ scale }],
@@ -265,99 +299,70 @@ export function Pulse({ children, color = C.primary }: any) {
 export function Toast({ visible, msg, color = C.gold }: any) {
   const o = useRef(new Animated.Value(0)).current;
   useEffect(() => {
-    Animated.timing(o, {
-      toValue: visible ? 1 : 0,
-      duration: 220,
-      useNativeDriver: true,
-    }).start();
+    Animated.timing(o, { toValue: visible ? 1 : 0, duration: 220, useNativeDriver: true }).start();
   }, [visible, o]);
   return (
     <Animated.View pointerEvents="none" style={[styles.toast, { opacity: o, transform: [{ scale: o }] }]}>
-      <Text style={{ color, fontWeight: '800', fontSize: 16 }}>{msg}</Text>
-      <Text style={{ color: C.ink, fontWeight: '800', fontSize: 14, marginLeft: 6 }}>XP</Text>
+      <Text style={{ color, fontFamily: F.uiExtra, fontSize: 16 }}>{msg}</Text>
+      <Text style={{ color: C.ink, fontFamily: F.uiExtra, fontSize: 14, marginLeft: 6 }}>XP</Text>
     </Animated.View>
   );
 }
 
 /* ============================================================ styles */
 const styles = StyleSheet.create({
-  chipShell: {
-    backgroundColor: C.card,
-    borderColor: 'rgba(36,27,75,0.06)',
-    borderWidth: 1,
-    borderRadius: 16,
-    ...SHADOW.soft,
-  },
-  chipInner: {
+  pill: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    paddingHorizontal: 10,
     paddingVertical: 5,
+    paddingLeft: 6,
+    paddingRight: 12,
+    borderRadius: R.pill,
   },
+  pillVal: { fontFamily: F.uiExtra, fontSize: 13.5 },
   hud: {
     flexDirection: 'row',
-    gap: 7,
-    paddingHorizontal: 16,
-    paddingTop: 6,
-    paddingBottom: 8,
+    gap: 6,
+    justifyContent: 'flex-end',
   },
-  statusBar: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+  btnEdge: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    top: 4,
+    bottom: -4,
+    borderRadius: R.pill,
+  },
+  btnFace: {
+    borderRadius: R.pill,
+    paddingVertical: 14,
     paddingHorizontal: 22,
-    paddingTop: 12,
-    paddingBottom: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+    ...SHADOW.sh1,
   },
-  statusText: { color: C.ink, fontWeight: '800', fontSize: 12 },
-  speech: {
-    position: 'absolute',
-    top: 12,
-    right: 16,
-    backgroundColor: '#fff',
-    borderTopLeftRadius: 16,
-    borderTopRightRadius: 16,
-    borderBottomRightRadius: 4,
-    borderBottomLeftRadius: 16,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    ...SHADOW.soft,
-    zIndex: 2,
-  },
-  speechText: { color: C.primary, fontWeight: '800', fontSize: 12.5 },
+  btnText: { fontFamily: F.uiBold, fontSize: 15 },
   backBtn: { alignSelf: 'flex-end', paddingVertical: 6 },
-  backText: { color: C.sub, fontWeight: '800', fontSize: 14 },
-  meter: {
-    width: '100%',
-    backgroundColor: 'rgba(108,92,231,0.14)',
-    overflow: 'hidden',
-  },
-  meterFill: { overflow: 'hidden', position: 'relative' },
-  shine: {
-    position: 'absolute',
-    top: 0,
-    bottom: 0,
-    width: 80,
-    backgroundColor: 'rgba(255,255,255,0.55)',
-  },
+  backText: { color: C.inkSoft, fontFamily: F.uiBold, fontSize: 14 },
   tile: {
     width: '48.5%',
     alignItems: 'center',
     paddingVertical: 22,
     paddingHorizontal: 8,
-    borderRadius: 22,
+    borderRadius: R.lg,
   },
   aiBadge: {
     position: 'absolute',
     top: 10,
     right: 12,
-    backgroundColor: C.primary,
+    backgroundColor: C.lav,
     borderRadius: 8,
     paddingHorizontal: 7,
     paddingVertical: 2,
     zIndex: 2,
   },
-  aiBadgeText: { color: '#fff', fontWeight: '800', fontSize: 9 },
+  aiBadgeText: { color: '#fff', fontFamily: F.uiExtra, fontSize: 9 },
   toast: {
     position: 'absolute',
     top: 70,
@@ -368,7 +373,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 18,
     paddingVertical: 10,
     borderRadius: 22,
-    ...SHADOW.pop,
+    ...SHADOW.sh2,
     zIndex: 50,
   },
 });
